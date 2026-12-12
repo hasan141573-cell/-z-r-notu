@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sana Uzun Bir Notum Var...</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #181018 0%, #09090b 65%);
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Üst İlerleme Çubuğu */
+    .progress-wrap {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 88%);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #a1a1aa;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16%;
+      background: linear-gradient(90deg, #fb7185, #f43f5e);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .container {
+      max-width: 480px;
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .step {
+      display: none;
+      animation: fadeSlide 0.55s ease forwards;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .card {
+      background: rgba(24, 24, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Albüm / Galeri Alanı */
+    .gallery-card {
+      margin: 14px 0 18px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.42);
+    }
+
+    .gallery-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: #fda4af;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .gallery-stage {
+      width: 100%;
+      min-height: 290px;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .gallery-stage img {
+      max-width: 100%;
+      max-height: 335px;
+      border-radius: 12px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gallery-caption {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #f4f4f5;
+      text-align: center;
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .gallery-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px 14px;
+    }
+
+    .gal-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .gal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      max-width: 210px;
+    }
+
+    .gal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .gal-dot.active {
+      background: #f43f5e;
+      transform: scale(1.25);
+    }
+
+    /* Giriş Ekranı */
+    .intro-box {
+      text-align: center;
+      padding: 36px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .glow-heart {
+      font-size: 2.6rem;
+      color: #f43f5e;
+      filter: drop-shadow(0 0 18px rgba(244, 63, 94, 0.75));
+      animation: heartbeat 1.8s infinite;
+    }
+
+    .intro-title {
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .intro-sub {
+      font-size: 0.96rem;
+      color: #a1a1aa;
+      line-height: 1.6;
+      max-width: 340px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #ffffff;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    p {
+      font-size: 0.97rem;
+      line-height: 1.75;
+      color: #d4d4d8;
+      margin-bottom: 14px;
+    }
+
+    .highlight {
+      color: #fda4af;
+      font-weight: 500;
+    }
+
+    /* Butonlar */
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 8px;
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      color: #d4d4d8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 2;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Tıklanabilir İtiraf Kartları */
+    .flip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .flip-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .flip-item.opened {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .flip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #fda4af;
+    }
+
+    .flip-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #e4e4e7;
+    }
+
+    .flip-item.opened .flip-body {
+      display: block;
+    }
+
+    /* Söz Maddeleri */
+    .promise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .promise-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 13px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: #e4e4e7;
+      transition: all 0.2s ease;
+    }
+
+    .promise-item.checked {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #71717a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .promise-item.checked .check-circle {
+      background: #10b981;
+      border-color: #10b981;
+      color: #052e16;
+      font-weight: bold;
+    }
+
+    /* Final Ekranı: Evet / Hayır Seçenekleri */
+    .choice-arena {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      min-height: 130px;
+      justify-content: center;
+    }
+
+    .choice-hint {
+      font-size: 0.86rem;
+      color: #fda4af;
+      min-height: 20px;
+      transition: opacity 0.25s ease;
+    }
+
+    .choice-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .yes-btn {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.35);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s ease, font-size 0.25s ease;
+      max-width: 100%;
+    }
+
+    .no-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #d4d4d8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 13px 24px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease, padding 0.25s ease, font-size 0.25s ease;
+    }
+
+    .secret-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      text-align: center;
+      animation: fadeSlide 0.5s ease;
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 1.4rem;
+      color: #f43f5e;
+      pointer-events: none;
+      animation: floatUp 3s ease-in forwards;
+      z-index: 50;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.18); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.12); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-105vh) scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst İlerleme Göstergesi -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-info">
+      <span id="stepLabel">Bölüm 1 / 6</span>
+      <span>Sadece senin için ♥</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ADIM 0: GİRİŞ -->
+    <div class="step active" id="step0">
+      <div class="card intro-box">
+        <div class="glow-heart">♥</div>
+        <div class="intro-title">Bebeğim, bir saniye durur musun?</div>
+        <p class="intro-sub">
+          Sana mesajlarda anlatamadığım, sinirle yarım kalan her şeyi buraya topladım. Acele etmeden dokunarak ilerle olur mu?
+        </p>
+        <button class="btn" onclick="goStep(1)">Başlayalım</button>
+      </div>
+    </div>
+
+    <!-- ADIM 1: YAŞANAN OLAYIN HİKAYESİ -->
+    <div class="step" id="step1">
+      <div class="card">
+        <span class="tag">1. Bölüm • O An Ne Oldu?</span>
+        <h2>Yarım kalan iki saniye ve benim hatam</h2>
+        <p>
+          Az önce aramızda yaptığımız o masum şakalaşmada, senin <span class="highlight">"ayağım kesilmiş"</span> şakana takılıp ben de kendi aklımca sana takılmak istedim.
+        </p>
+        <p>
+          Ben <span class="highlight">"başkasını bulurum"</span> dediğimde aklımda sadece kardeşim <span class="highlight">Hüseyin</span> vardı ama cümlemi tamamlayamadan telefon kapandı ve kulağına bambaşka, kırıcı bir şey gibi gitti.
+        </p>
+        <p>
+          Asıl hatam o an olmadı; sen kırılıp kapattıktan sonra benim seni anlamak yerine <span class="highlight">"1 saniye bekleseydin"</span> diye üstelemem ve sinirle kırıcı konuşmam oldu.
+        </p>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="goStep(2)">Devam Et →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 2: TIKLANIP AÇILAN İTİRAF KARTLARI -->
+    <div class="step" id="step2">
+      <div class="card">
+        <span class="tag">2. Bölüm • İçimdekiler</span>
+        <h2>Her bir kutuya dokunur musun?</h2>
+        <p style="font-size: 0.9rem; color: #a1a1aa;">Sana saklamadan söylemek istediğim üç şey var:</p>
+
+        <div class="flip-list">
+          <div class="flip-item" onclick="toggleFlip(this)">
+            <div class="flip-head">
+              <span>1. Neyi yanlış yaptım?</span>
+              <span>Dokun ↓</span>
+            </div>
+            <div class="flip-body">
+              Sinirleneceğini bile bile şakanın dozunu kaçırdım. Sonrasında da gönlünü almak yerine kendimi haklı çıkarmaya çalışıp senin canını daha çok sıktım.
+            </div>
+          </div>
+
+          <div class="flip-item" onclick="toggleFlip(this)">
+            <div class="flip-head">
+              <span>2. O an gerçekten ne düşündüm?</span>
+              <span>Dokun ↓</span>
+            </div>
+            <div class="flip-body">
+              Aklımdan asla seni üzecek veya başka birini ima edecek bir şey geçmedi. Sadece Hüseyin'in adını söyleyip seni güldürmek istemiştim ama zamanlamayı mahvettim.
+            </div>
+          </div>
+
+          <div class="flip-item" onclick="toggleFlip(this)">
+            <div class="flip-head">
+              <span>3. Şu an nasıl hissediyorum?</span>
+              <span>Dokun ↓</span>
+            </div>
+            <div class="flip-body">
+              Sen bana kırgınken ve "engelliyorum" derken içim hiç rahat değil. Aklım fikrim sadece senin gönlünü almakta.
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goStep(1)">← Geri</button>
+          <button class="btn-primary" onclick="goStep(3)">Mektubu Oku →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 3: UZUN VE SAMİMİ ÖZÜR MEKTUBU -->
+    <div class="step" id="step3">
+      <div class="card">
+        <span class="tag">3. Bölüm • Sana Mektubum</span>
+        <h2>Bebeğim, gerçekten çok özür dilerim</h2>
+        <p>
+          Seni kırdığım, gerdiğim, hem seni suçlar gibi konuştuğum hem de tartışma uzadıkça kırıcı sözler söylediğim için çok üzgünüm ve çok pişmanım.
+        </p>
+        <p>
+          Hiçbir şaka, hiçbir "ben haklıydım" cümlesi senin kalbinin kırılmasından daha önemli değil. Sen benim en değerlimsin; seni tilt etmek isterken bu kadar üzmek hiç istemezdim.
+        </p>
+        <p>
+          Kötü bir amacım yoktu ama sonuçta seni kıran ben oldum. Şimdi hiçbir bahane üretmeden, sadece <span class="highlight">gönlünü almak</span> ve senden özür dilemek istiyorum.
+        </p>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goStep(2)">← Geri</button>
+          <button class="btn-primary" onclick="goStep(4)">Albüm →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 4: 15 FOTOĞRAFLIK ALBÜM -->
+    <div class="step" id="step4">
+      <div class="card" id="albumCard">
+        <span class="tag">4. Bölüm • Bize Dair Kareler</span>
+        <h2>Sana bakınca hatırladığım her şey</h2>
+        <p style="font-size: 0.9rem; color: #a1a1aa;">Oklarla veya alttaki noktalarla 15 fotoğrafın arasında gezebilirsin ♥</p>
+
+        <div class="gallery-card" id="galleryBox">
+          <div class="gallery-top">
+            <span id="photoOwner">Benim karem</span>
+            <span id="photoCounter">1 / 15</span>
+          </div>
+          <div class="gallery-stage">
+            <img id="galleryImg" src="foto1.jpg" alt="Albüm fotoğrafı" onerror="handlePhotoError()" />
+          </div>
+          <div class="gallery-caption" id="galleryCaption">En sevdiğim anlardan biri ♥</div>
+          <div class="gallery-controls">
+            <button class="gal-btn" onclick="prevPhoto()">← Önceki</button>
+            <div class="gal-dots" id="galleryDots"></div>
+            <button class="gal-btn" onclick="nextPhoto()">Sonraki →</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goStep(3)">← Geri</button>
+          <button class="btn-primary" onclick="goStep(5)">Sözlerim →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 5: İŞARETLENEBİLİR SÖZ LİSTESİ -->
+    <div class="step" id="step5">
+      <div class="card">
+        <span class="tag">5. Bölüm • Kendime Notlarım</span>
+        <h2>Bunlara dokunup onaylar mısın?</h2>
+        <p style="font-size: 0.9rem; color: #a1a1aa;">Bundan sonrası için sana küçük ama gerçek sözlerim:</p>
+
+        <div class="promise-list">
+          <div class="promise-item" onclick="togglePromise(this)">
+            <div class="check-circle">✓</div>
+            <span>Sinirleneceğini bildiğim şakaların dozunu kaçırmayacağım.</span>
+          </div>
+          <div class="promise-item" onclick="togglePromise(this)">
+            <div class="check-circle">✓</div>
+            <span>Yanlış anlaşıldığımda savunmaya geçip üstelemeyeceğim.</span>
+          </div>
+          <div class="promise-item" onclick="togglePromise(this)">
+            <div class="check-circle">✓</div>
+            <span>Sen gerginken alaycı veya kırıcı tek bir kelime bile etmeyeceğim.</span>
+          </div>
+          <div class="promise-item" onclick="togglePromise(this)">
+            <div class="check-circle">✓</div>
+            <span>Haklı olmayı değil, senin mutlu olmanı seçeceğim.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goStep(4)">← Geri</button>
+          <button class="btn-primary" onclick="goStep(6)">Son Sayfa →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 6: BARIŞTIK MI / AFFETTİN Mİ FİNALİ -->
+    <div class="step" id="step6">
+      <div class="card" style="text-align: center;">
+        <span class="tag">6. Bölüm • Son Soru</span>
+        <h2>Barıştık mı, affettin mi?</h2>
+        <p>
+          Ne zaman hazır hissedersen ben buradayım bebeğim. Ama içimin rahatlaması için cevabını merak ediyorum...
+        </p>
+
+        <div class="choice-arena">
+          <div class="choice-hint" id="choiceHint"></div>
+          <div class="choice-buttons" id="choiceButtons">
+            <button class="yes-btn" id="yesBtn" onclick="acceptForgiveness()">Evet</button>
+            <button class="no-btn" id="noBtn" onclick="rejectForgiveness()">Hayır</button>
+          </div>
+        </div>
+
+        <div class="secret-box" id="secretBox">
+          <div style="font-size: 1.5rem; margin-bottom: 8px;">♥ ♥ ♥</div>
+          <strong style="color: #fda4af; display: block; margin-bottom: 6px; font-size: 1.05rem;">
+            Barıştığımıza çok sevindim bebeğim...
+          </strong>
+          <span style="font-size: 0.93rem; color: #e4e4e7;">
+            Seni gerçekten çok seviyorum, bir daha kalbini kırmamak için elimden geleni yapacağım. — Hasan
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const totalSteps = 6;
+
+    function goStep(stepNum) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      document.getElementById("step" + stepNum).classList.add("active");
+
+      const progressWrap = document.getElementById("progressWrap");
+      if (stepNum === 0) {
+        progressWrap.style.display = "none";
+      } else {
+        progressWrap.style.display = "flex";
+        document.getElementById("stepLabel").innerText = "Bölüm " + stepNum + " / " + totalSteps;
+        document.getElementById("progressFill").style.width = ((stepNum / totalSteps) * 100) + "%";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleFlip(el) {
+      el.classList.toggle("opened");
+    }
+
+    function togglePromise(el) {
+      el.classList.toggle("checked");
+    }
+
+    /* 15 Fotoğraflık Albüm Verisi (foto1.jpg ... foto15.jpg) */
+    const photos = [
+      { src: "foto1.jpg", owner: "Benim karem", caption: "Senin için buradayım ♥" },
+      { src: "foto2.jpg", owner: "Benim karem", caption: "Kırdığım için gerçekten çok üzgünüm" },
+      { src: "foto3.jpg", owner: "Benim karem", caption: "Bir daha seni üzecek hiçbir şey demeyeceğim" },
+      { src: "foto4.jpg", owner: "Benim karem", caption: "Gönlünü alana kadar buradayım" },
+      { src: "foto5.jpg", owner: "Benim karem", caption: "Aklım fikrim sende ♥" },
+      { src: "foto6.jpg", owner: "Onun karesi", caption: "Gözlerin her şeyi anlatıyor ♥" },
+      { src: "foto7.jpg", owner: "Onun karesi", caption: "Dünyanın en güzel gülüşü" },
+      { src: "foto8.jpg", owner: "Onun karesi", caption: "Gözlüklü halin bile ayrı tatlı" },
+      { src: "foto9.jpg", owner: "Onun karesi", caption: "Kalbimin en özel yeri" },
+      { src: "foto10.jpg", owner: "Onun karesi", caption: "Seninle her an güzel" },
+      { src: "foto11.jpg", owner: "Onun karesi", caption: "En sevdiğim karelerden biri ♥" },
+      { src: "foto12.jpg", owner: "Onun karesi", caption: "Kırgınlığın hiç yakışmıyor" },
+      { src: "foto13.jpg", owner: "Onun karesi", caption: "İyi ki varsın bebeğim" },
+      { src: "foto14.jpg", owner: "Onun karesi", caption: "Sadece sen ♥" },
+      { src: "foto15.jpg", owner: "Onun karesi", caption: "Barışalım artık ♥" }
+    ];
+
+    let currentPhotoIdx = 0;
+
+    function buildDots() {
+      const dotsWrap = document.getElementById("galleryDots");
+      dotsWrap.innerHTML = "";
+      photos.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "gal-dot" + (idx === currentPhotoIdx ? " active" : "");
+        dot.ariaLabel = "Fotoğraf " + (idx + 1);
+        dot.onclick = () => showPhoto(idx);
+        dotsWrap.appendChild(dot);
+      });
+    }
+
+    function showPhoto(idx) {
+      if (photos.length === 0) {
+        document.getElementById("albumCard").style.display = "none";
+        return;
+      }
+      currentPhotoIdx = (idx + photos.length) % photos.length;
+      const item = photos[currentPhotoIdx];
+      const img = document.getElementById("galleryImg");
+      img.style.display = "block";
+      img.src = item.src;
+      document.getElementById("photoOwner").innerText = item.owner;
+      document.getElementById("photoCounter").innerText = (currentPhotoIdx + 1) + " / " + photos.length;
+      document.getElementById("galleryCaption").innerText = item.caption;
+      buildDots();
+    }
+
+    function handlePhotoError() {
+      const failedIdx = currentPhotoIdx;
+      photos.splice(failedIdx, 1);
+      if (photos.length === 0) {
+        document.getElementById("albumCard").style.display = "none";
+      } else {
+        showPhoto(failedIdx);
+      }
+    }
+
+    function nextPhoto() {
+      showPhoto(currentPhotoIdx + 1);
+    }
+
+    function prevPhoto() {
+      showPhoto(currentPhotoIdx - 1);
+    }
+
+    showPhoto(0);
+
+    /* Final Evet / Hayır Mekanizması */
+    let noClickCount = 0;
+    const maxNoClicks = 5;
+    const noMessages = [
+      "Gerçekten mi? Bir daha düşün bebeğim...",
+      "Bak 'Evet' yavaş yavaş büyüyor farkındaysan...",
+      "Hüseyin diyecektim ama artık 'Evet'e bas bence...",
+      "Son şansların, 'Hayır' yakında kaybolacak...",
+      "Tamam, 'Hayır' gitti. Artık tek seçenek var ♥"
+    ];
+
+    function rejectForgiveness() {
+      noClickCount++;
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const hint = document.getElementById("choiceHint");
+
+      const msgIndex = Math.min(noClickCount - 1, noMessages.length - 1);
+      hint.innerText = noMessages[msgIndex];
+
+      const scale = 1 + noClickCount * 0.22;
+      const padV = 14 + noClickCount * 4;
+      const padH = 28 + noClickCount * 8;
+      yesBtn.style.transform = `scale(${scale})`;
+      yesBtn.style.padding = `${padV}px ${padH}px`;
+
+      if (noClickCount >= maxNoClicks) {
+        noBtn.style.opacity = "0";
+        noBtn.style.transform = "scale(0)";
+        setTimeout(() => {
+          noBtn.style.display = "none";
+        }, 250);
+      } else {
+        const noScale = Math.max(0.45, 1 - noClickCount * 0.14);
+        const noOpacity = Math.max(0.25, 1 - noClickCount * 0.16);
+        noBtn.style.transform = `scale(${noScale})`;
+        noBtn.style.opacity = noOpacity;
+      }
+    }
+
+    function acceptForgiveness() {
+      document.getElementById("choiceButtons").style.display = "none";
+      document.getElementById("choiceHint").style.display = "none";
+      document.getElementById("secretBox").style.display = "block";
+      for (let i = 0; i < 24; i++) {
+        setTimeout(createHeart, i * 110);
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      heart.innerText = "♥";
+      heart.style.left = Math.random() * 92 + "vw";
+      heart.style.fontSize = (1 + Math.random() * 1.2) + "rem";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 3100);
+    }
+  </script>
+</body>
+</html>
